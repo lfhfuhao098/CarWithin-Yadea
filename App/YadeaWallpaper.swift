@@ -299,7 +299,7 @@ final class YadeaWallpaperConnection: @unchecked Sendable {
                   inner.count == dataLength + 5 else { index += 1; continue }
             let stored = Int(bytes[end - 3])
             let expected = (Int(YadeaProtocol.responseProtocolID)
-                + bytes[index + 3...6].reduce(0) { $0 + Int($1) }
+                + bytes[(index + 3)...(index + 6)].reduce(0) { $0 + Int($1) }
                 + inner.reduce(0) { $0 + Int($1) }) & 0xFF
             if !Self.checksumAccepted(inner: inner, declared: declared, dataLength: dataLength,
                 stored: stored, expected: expected) {
