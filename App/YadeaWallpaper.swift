@@ -66,14 +66,14 @@ final class YadeaWallpaperSession {
 
         let start = try awaitResponse(YadeaWallpaperCommand.startResponse)
         let display = try YadeaProtocol.parseWallpaperDisplay(start.data)
-        onLog?(CWL("壁纸：仪表要求 {1}×{2}，格式={3}",
+        onLog(CWL("壁纸：仪表要求 {1}×{2}，格式={3}",
             [String(display.width), String(display.height), String(display.type)]))
         guard display.type == 2 else { throw YadeaError.unsupportedFormat(display.type) }
 
         onStatus(CWL("正在转换 {1}×{2} 图片", [String(display.width), String(display.height)]))
         let image = try YadeaWallpaperImage.scale(source, width: display.width, height: display.height)
         let encoded = try YadeaWallpaperImage.jpegData(image)
-        onLog?(CWL("壁纸：转换后 {1} 字节", [String(encoded.count)]))
+        onLog(CWL("壁纸：转换后 {1} 字节", [String(encoded.count)]))
         let bytes = [UInt8](encoded)
 
         try connection.send(YadeaProtocol.wallpaperFrame(inner: YadeaProtocol.wallpaperInner(
@@ -89,7 +89,7 @@ final class YadeaWallpaperSession {
         var index = 0
         while offset < bytes.count {
             let length = min(YadeaProtocol.chunkSize, bytes.count - offset)
-            let payload = YadeaProtocol.wallpaperChunkPayload(image: bytes, offset: offset, length: length)
+            var payload = YadeaProtocol.wallpaperChunkPayload(image: bytes, offset: offset, length: length)
             payload.append(contentsOf: bytes[offset..<(offset + length)])
             try connection.send(YadeaProtocol.wallpaperFrame(inner: YadeaProtocol.wallpaperInner(
                 cmd: YadeaWallpaperCommand.dataRequest, payload: payload)))

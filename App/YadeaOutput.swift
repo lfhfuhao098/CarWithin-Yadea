@@ -151,7 +151,7 @@ final class YadeaOutputSession: @unchecked Sendable {
         let timestamp = UInt32(Date().timeIntervalSince1970 * 1000)
         while offset < image.count {
             let length = min(YadeaProtocol.chunkSize, image.count - offset)
-            let payload = YadeaProtocol.imageChunkPayload(image: image, offset: offset,
+            var payload = YadeaProtocol.imageChunkPayload(image: image, offset: offset,
                 length: length, sequence: sequence, timestamp: timestamp)
             payload.append(contentsOf: image[offset..<(offset + length)])
             let frame = YadeaProtocol.navFrame(cmd: 0x12, payload: payload)
