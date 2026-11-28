@@ -155,7 +155,8 @@ final class YadeaOutputSession: @unchecked Sendable {
                 length: length, sequence: sequence, timestamp: timestamp)
             payload.append(contentsOf: image[offset..<(offset + length)])
             let frame = YadeaProtocol.navFrame(cmd: 0x12, payload: payload)
-            udp.send(content: Data(frame), to: target, completion: .contentProcessed { _ in })
+            udp.send(content: Data(frame), contentContext: .defaultMessage, isComplete: true,
+                to: target, completion: .contentProcessed { _ in })
             offset += length
         }
     }
