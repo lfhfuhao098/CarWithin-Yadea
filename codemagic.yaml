@@ -1,0 +1,20 @@
+workflows:
+  ios-unsigned:
+    name: Build unsigned IPA
+    max_build_duration: 60
+    environment:
+      xcode: latest
+    scripts:
+      - name: Generate project
+        script: python3 Tools/generate_project.py
+      - name: Build unsigned
+        script: xcodebuild -project TDSCarKit.xcodeproj -scheme TDSCarKit -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO -derivedDataPath build/source
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          cp -R "build/source/Build/Products/Release-iphoneos/TDSCarKit.app" Payload/
+          zip -qry CarWithin-Yadea-unsigned.ipa Payload
+    artifacts:
+      - CarWithin-Yadea-unsigned.ipa
+    publishing:
+      email: false
