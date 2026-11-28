@@ -47,6 +47,8 @@ struct ReceiverConfiguration {
     var ninebotMode: NinebotOutput.Mode = .fiveInch
     var tailingAddress: String?
     var tailingPhoneInfo: TailingPhoneInfo?
+    /// 雅迪五寸车机（TCP 8888 控制 + UDP 8889 JPEG 分片）；壁纸走 TCP 8880。
+    var yadeaAddress: String?
     var carLinkRelayAddress: String?
     static let carLinkRelayPort: UInt16 = 24890
     /// Physical width declared to the iPhone; larger values fit more (smaller) icons per page.
