@@ -16,5 +16,3 @@ workflows:
           zip -qry CarWithin-Yadea-unsigned.ipa Payload
     artifacts:
       - CarWithin-Yadea-unsigned.ipa
-    publishing:
-      email: false
