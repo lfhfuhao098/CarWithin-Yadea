@@ -109,8 +109,9 @@ final class YadeaOutputSession: @unchecked Sendable {
 
     /// 10 FPS 发送循环：取最新 JPEG，UDP 分片发送，TCP 心跳按 1 秒节拍补发。
     private func runSendLoop(control: YadeaControlConnection) throws {
-        let udp = NWConnection(host: NWEndpoint.Host(address), port: NWEndpoint.Port(rawValue: YadeaProtocol.imagePort)!,
-            using: .udp)
+        // UDP 连接直接指向仪表图像端口，发送时无需再带地址。
+        let udp = NWConnection(to: NWEndpoint.hostPort(host: NWEndpoint.Host(address),
+            port: NWEndpoint.Port(rawValue: YadeaProtocol.imagePort)!), using: .udp)
         udp.start(queue: DispatchQueue(label: "CarWithin.yadea.udp"))
         imageConnection = udp
         var sequence = 1
@@ -145,8 +146,6 @@ final class YadeaOutputSession: @unchecked Sendable {
     }
 
     private func sendImagePackets(udp: NWConnection, image: [UInt8], sequence: Int) throws {
-        let target = NWEndpoint.hostPort(host: NWEndpoint.Host(address),
-            port: NWEndpoint.Port(rawValue: YadeaProtocol.imagePort)!)
         var offset = 0
         let timestamp = UInt32(Date().timeIntervalSince1970 * 1000)
         while offset < image.count {
@@ -155,8 +154,7 @@ final class YadeaOutputSession: @unchecked Sendable {
                 length: length, sequence: sequence, timestamp: timestamp)
             payload.append(contentsOf: image[offset..<(offset + length)])
             let frame = YadeaProtocol.navFrame(cmd: 0x12, payload: payload)
-            udp.send(content: Data(frame), contentContext: .defaultMessage, isComplete: true,
-                to: target, completion: .contentProcessed { _ in })
+            udp.send(content: Data(frame), completion: .contentProcessed { _ in })
             offset += length
         }
     }
